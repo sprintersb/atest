@@ -1108,7 +1108,7 @@ AVRTEST_DEFF(ulp) AVRTEST_DEFF(prand)
 
 AVRTEST_DEF_SYSCALL2_1M(_23_strto_d64,23, __UINT64_TYPE__,18, const char*,24, char**,22)
 static AT_INLINE __UINT64_TYPE__
-avrtest_strtod64 (char *_x, char **_y)
+avrtest_strtod64 (const char *_x, char **_y)
 {
   return avrtest_syscall_23_strto_d64 (AVRTEST_strto, _x, _y);
 }
