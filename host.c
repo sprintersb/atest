@@ -1050,7 +1050,8 @@ float_with_mpfr (float x, int fid, const char *name)
     case AVRTEST_cospi: mpfr_cospi (xx, xx, MPFR_RNDN); break;
     case AVRTEST_tanpi: mpfr_tanpi (xx, xx, MPFR_RNDN); break;
     case AVRTEST_exp2m1: mpfr_exp2m1 (xx, xx, MPFR_RNDN); break;
-#elif AT_MPFR_VERSION >= 2010
+#endif
+#if AT_MPFR_VERSION >= 2010
     case AVRTEST_expm1: mpfr_expm1 (xx, xx, MPFR_RNDN); break;
 #endif // MPFR >= 4.2
     default:
@@ -1637,7 +1638,8 @@ double_with_mpfr (host_double_t x, int fid, const char *name)
     case AVRTEST_cospi: mpfr_cospi (xx, xx, MPFR_RNDN); break;
     case AVRTEST_tanpi: mpfr_tanpi (xx, xx, MPFR_RNDN); break;
     case AVRTEST_exp2m1: mpfr_exp2m1 (xx, xx, MPFR_RNDN); break;
-#elif AT_MPFR_VERSION >= 2010
+#endif
+#if AT_MPFR_VERSION >= 2010
     case AVRTEST_expm1: mpfr_expm1 (xx, xx, MPFR_RNDN); break;
 #endif // MPFR >= 4.2
     default:
