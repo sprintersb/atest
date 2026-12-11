@@ -1026,7 +1026,7 @@ absdifff (float x, float y)
 static const func2f_t func2f[] =
   {
     _(pow)  _(atan2) _(hypot) _(fdim)
-    _(fmin) _(fmax)  _(fmod) _(absdiff)
+    _(fmod) _(absdiff)
   };
 #undef _
 
@@ -1270,6 +1270,34 @@ emul_float2 (uint8_t fid)
         avr_float_t ax = get_reg_avr_float (22);
         avr_float_t ay = get_reg_avr_float (18);
         z = get_fulp (& ax, & ay);
+        break;
+      }
+    case AVRTEST_fmax: name = "fmax";
+      {
+        // Sloppy host: Do fmaxf (+/-0, +/+0) by hand.
+        uint32_t ux = get_reg_u32 (22);
+        uint32_t uy = get_reg_u32 (18);
+        if (((ux | uy) << 1) == 0)
+          {
+            ux = ux < uy ? ux : uy;
+            z = ux == 0 ? +0.0f : -0.0f;
+          }
+        else
+          z = fmaxf (x, y);
+        break;
+      }
+    case AVRTEST_fmin: name = "fmin";
+      {
+        // Sloppy host: Do fminf (+/-0, +/+0) by hand.
+        uint32_t ux = get_reg_u32 (22);
+        uint32_t uy = get_reg_u32 (18);
+        if (((ux | uy) << 1) == 0)
+          {
+            ux = ux > uy ? ux : uy;
+            z = ux == 0 ? +0.0f : -0.0f;
+          }
+        else
+          z = fminf (x, y);
         break;
       }
     default:
@@ -1578,7 +1606,7 @@ DNAME(absdiff) (host_double_t x, host_double_t y)
 static const func2l_t func2l[] =
   {
     _(pow)  _(atan2) _(hypot) _(fdim)
-    _(fmin) _(fmax)  _(fmod) _(absdiff)
+    _(fmod) _(absdiff)
   };
 #undef _
 
@@ -1602,6 +1630,34 @@ emul_double2 (uint8_t fid)
         avr_float_t ax = get_reg_avr_double (18);
         avr_float_t ay = get_reg_avr_double (10);
         z = get_dulp (& ax, & ay);
+        break;
+      }
+    case AVRTEST_fmax: name = "fmax";
+      {
+        // Sloppy host: Do fmaxl (+/-0, +/+0) by hand.
+        uint64_t ux = get_reg_u64 (18);
+        uint64_t uy = get_reg_u64 (10);
+        if (((ux | uy) << 1) == 0)
+          {
+            ux = ux < uy ? ux : uy;
+            z = ux == 0 ? +0.0 : -0.0;
+          }
+        else
+          z = DNAME(fmax) (x, y);
+        break;
+      }
+    case AVRTEST_fmin: name = "fmin";
+      {
+        // Sloppy host: Do fminl (+/-0, +/+0) by hand.
+        uint64_t ux = get_reg_u64 (18);
+        uint64_t uy = get_reg_u64 (10);
+        if (((ux | uy) << 1) == 0)
+          {
+            ux = ux > uy ? ux : uy;
+            z = ux == 0 ? +0.0 : -0.0;
+          }
+        else
+          z = DNAME(fmin) (x, y);
         break;
       }
     default:
