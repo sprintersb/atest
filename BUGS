@@ -1,3 +1,7 @@
+* modf emulation incorrect on big-endian hosts.
+
+  Affected: up to 2026-12-12
+
 * ULP emulation didn't work properly for subnormals.
 
   Affected versions: All up to 2026-09-13

@@ -941,19 +941,26 @@ get_reg_float (int regno)
   return swap_float (f);
 }
 
-static UNUSED float
-get_ram_float (int regno)
-{
-  float f;
-  memcpy (&f, cpu_address (regno, AR_RAM), sizeof (float));
-  return swap_float (f);
-}
-
 void
 set_reg_float (int regno, float f)
 {
   f = swap_float (f);
   memcpy (cpu_address (regno, AR_REG), &f, sizeof (float));
+}
+
+static UNUSED float
+get_ram_float (const byte *cpu_addr)
+{
+  float f;
+  memcpy (&f, cpu_addr, sizeof (float));
+  return swap_float (f);
+}
+
+static UNUSED void
+set_ram_float (byte *cpu_addr, float f)
+{
+  f = swap_float (f);
+  memcpy (cpu_addr, &f, sizeof (float));
 }
 
 static avr_float_t
@@ -1126,8 +1133,7 @@ emul_float_misc (uint8_t fid)
         float z = modff (x, &y);
         log_add ("modff(" PRIF ", 0x%04x) = " PRIF, x,x, py, z,z);
         set_reg_float (22, z);
-        byte *b = cpu_address (py, AR_RAM);
-        memcpy (b, &y, 4);
+        set_ram_float (cpu_address (py, AR_RAM), y);
         log_add (", *0x%04x = " PRIF, py, y,y);
         break;
       }
@@ -1508,19 +1514,26 @@ get_reg_double (int regno)
   return swap_double (d);
 }
 
-static UNUSED host_double_t
-get_ram_double (int regno)
-{
-  host_double_t d;
-  memcpy (&d, cpu_address (regno, AR_RAM), sizeof (host_double_t));
-  return swap_double (d);
-}
-
 static void
 set_reg_double (int regno, host_double_t d)
 {
   d = swap_double (d);
   memcpy (cpu_address (regno, AR_REG), &d, sizeof (host_double_t));
+}
+
+static UNUSED host_double_t
+get_ram_double (const byte *cpu_addr)
+{
+  host_double_t d;
+  memcpy (&d, cpu_addr, sizeof (host_double_t));
+  return swap_double (d);
+}
+
+static UNUSED void
+set_ram_double (byte *cpu_addr, host_double_t d)
+{
+  d = swap_double (d);
+  memcpy (cpu_addr, &d, sizeof (host_double_t));
 }
 
 static avr_float_t
@@ -1772,8 +1785,7 @@ emul_double_misc (uint8_t fid)
         host_double_t z = DNAME(modf) (x, &y);
         log_add ("modfl(" PRID ", 0x%04x) = " PRID, x,x, py, z,z);
         set_reg_double (18, z);
-        byte *b = cpu_address (py, AR_RAM);
-        memcpy (b, &y, 8);
+        set_ram_double (cpu_address (py, AR_RAM), y);
         log_add (", *0x%04x = " PRID, py, y,y);
         break;
       }
@@ -2529,7 +2541,7 @@ consume_arg (printf_info_t *pi, const char *afmt)
           leave (LEAVE_IEEE32,
                  "%s IEEE single emulation failed: %s", pi->name, NO_FEMUL);
 #else
-          const float f = get_ram_float (pi->argp);
+          const float f = get_ram_float (cpu_address (pi->argp, AR_RAM));
           sprintf (hfmt, "%%%.*s%c", pi->n_prefix, afmt, pi->c_fmt);
           print_1arg (pi, hfmt, f);
 #endif // Have IEEE single?
@@ -2540,7 +2552,8 @@ consume_arg (printf_info_t *pi, const char *afmt)
           leave (LEAVE_IEEE64,
                  "%s IEEE double emulation failed: %s", pi->name, NO_DEMUL);
 #else
-          const host_double_t d = get_ram_double (pi->argp);
+          const byte *caddr = cpu_address (pi->argp, AR_RAM);
+          const host_double_t d = get_ram_double (caddr);
           sprintf (hfmt, "%%%.*s%s%c", pi->n_prefix, afmt, PRIL, pi->c_fmt);
           print_1arg (pi, hfmt, d);
 #endif // Have IEEE double?
