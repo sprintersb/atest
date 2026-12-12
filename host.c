@@ -966,8 +966,7 @@ set_ram_float (byte *cpu_addr, float f)
 static avr_float_t
 get_reg_avr_float (int regno)
 {
-  uint32_t rval;
-  memcpy (&rval, cpu_address (regno, AR_REG), sizeof (rval));
+  uint32_t rval = get_reg_u32 (regno);
   return decode_avr_float ((unsigned) rval);
 }
 
@@ -1539,8 +1538,7 @@ set_ram_double (byte *cpu_addr, host_double_t d)
 static avr_float_t
 get_reg_avr_double (int regno)
 {
-  uint64_t rval;
-  memcpy (&rval, cpu_address (regno, AR_REG), sizeof (rval));
+  uint64_t rval = get_reg_u64 (regno);
   return decode_avr_double (rval);
 }
 
