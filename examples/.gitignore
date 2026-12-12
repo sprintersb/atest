@@ -4,5 +4,5 @@
 *.data
 *.[isox]
 config.h
-plot.png
-plot.svg
+plot*.png
+plot*.svg

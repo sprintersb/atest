@@ -50,7 +50,7 @@ config.h: gen-config.sh force
 	@cat $@
 
 # avrtest-elf maps the ELF file to the right executable like avrtest-xmega.
-avrtest_x = $(shell avrtest-elf $<) -q
+avrtest_x = $(shell avrtest-elf $< $(LOG)) -q $(AARGS)
 
 # Use intermediate plot1.data so make stops when avrtest goes EXIT_FAILURE.
 plot.data : plot.elf

@@ -1,0 +1,86 @@
+<html>
+<head>
+    <title>Chart</title>
+
+<script langiage="JavaScript">
+var form;
+var slide = {};
+var sliderValues = 1;
+
+function E (id) { return document.getElementById (id); }
+
+function HTML (tag) { return document.createElement (tag); }
+
+function addSlide (dad, name, label, r, fun, unit)
+{
+    var el = document.createElement ("input");
+    var n = Math.round ((r.max - r.min) / r.step);
+    el.type = "range";
+    el.min = 0;
+    el.max = n;
+    el.step = 1;
+    el.value = Math.round ((r.start - r.min) / r.step);
+    el.label = label;
+    el.unit = unit
+    el.fun = fun || function () {};
+    el.digits = -0.01 - Math.log (r.step) / Math.log (10);
+    el.digits = Math.max (0, Math.ceil (el.digits));
+    el.show = function()
+    {
+        if (!sliderValues) return;
+        eval ("var v = slide." + name);
+        this.text.data = (this.label ? this.label + ": " : "")
+                          + v.toFixed(this.digits) + (this.unit || "");
+    };
+    slide[name] = r.start;
+    var s = (r.max - r.min) / n;
+    var body = "slide." + name + "=(" + r.min + ")+this.value*(" + s + ");";
+    eval ("el.oninput = function() { { " + body + "} this.fun();this.show(); }");
+    label = document.createTextNode (label);
+    dad.appendChild (el);
+    dad.appendChild (label);
+    dad.appendChild (document.createElement ("br"));
+    el.text = label;
+    el.show();
+}
+
+window.onload = function()
+{
+    var e = E("slides");
+    form = E("form");
+    var fun = function()
+    {
+        var v = slide.size;
+	E("i1").width = v;
+	E("i2").width = v;
+	E("i3").width = v;
+	E("i4").width = v;
+	E("i5").width = v;
+	E("i6").width = v;
+    };
+    addSlide (e, "size", null, { min:100, max:1000, step:50, start:400 },
+	      fun, "");
+}
+</script>
+
+</head>
+<body>
+
+  <form id="form">
+    <table>
+      <tr><td><div id="slides"></div>
+    </table>
+  </form>
+
+  <table>
+    <tr>
+      <td><img id="i1" width="400" src="./plot1-rel.svg"></img>
+      <td><img id="i2" width="400" src="./plot1-fun.svg"></img>
+      <td><img id="i3" width="400" src="./plot1-cyc.svg"></img>
+    <tr>
+      <td><img id="i4" width="400" src="./plot2-rel.svg"></img>
+      <td><img id="i5" width="400" src="./plot2-fun.svg"></img>
+      <td><img id="i6" width="400" src="./plot2-cyc.svg"></img>
+  </table>
+</body>
+</html>
